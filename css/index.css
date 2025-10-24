@@ -1,0 +1,109 @@
+/*
+====================================
+ESTILOS DA SIDEBAR
+====================================
+*/
+.sidebar {
+    width: 250px;
+    background-color: #343a40; /* Cor escura para menu (pode usar --secondary-color se preferir) */
+    color: white;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    transition: width 0.3s;
+    z-index: 1000;
+}
+
+/* Estado Colapsado */
+.sidebar.collapsed {
+    width: 60px; /* Largura menor quando colapsado */
+}
+.sidebar.collapsed .menu-text {
+    display: none;
+}
+.sidebar.collapsed .sidebar-header {
+    justify-content: center;
+}
+.sidebar.collapsed .system-logo,
+.sidebar.collapsed .system-title {
+    max-width: 40px !important;
+    font-size: 0 !important;
+    opacity: 0;
+}
+
+.sidebar.collapsed {
+    width: 60px; /* Tamanho do ícone/colapsado */
+}
+
+/* Cabeçalho da Sidebar (Logo e Toggle) */
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 10px;
+    background-color: #212529; /* Cor um pouco mais escura que o fundo */
+    border-bottom: 1px solid #495057;
+}
+
+.sidebar-header .system-logo,
+.sidebar-header .system-title {
+    max-width: 150px;
+    height: auto;
+    transition: max-width 0.3s, opacity 0.3s;
+}
+.sidebar-header .system-title {
+    color: white;
+    font-size: 1.4em;
+}
+
+.toggle-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.2em;
+    cursor: pointer;
+    padding: 5px;
+}
+
+/* Lista de Menu */
+.menu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.menu-list li a {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    color: #ced4da;
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s;
+    white-space: nowrap; /* Evita quebra de linha do texto */
+}
+
+.menu-list li a:hover {
+    background-color: #495057;
+    color: white;
+}
+
+.menu-icon {
+    font-size: 1.1em;
+    width: 30px; /* Espaço fixo para o ícone */
+    text-align: center;
+    margin-right: 10px;
+}
+
+/* Estilo específico para o item de Logout (destaque) */
+.logout-item {
+    margin-top: 20px;
+    border-top: 1px solid #495057;
+}
+.logout-item a {
+    background-color: var(--delete-color); /* Usa a cor de delete para destaque */
+    color: white !important;
+}
+.logout-item a:hover {
+    background-color: color-mix(in srgb, var(--delete-color) 80%, black);
+}
