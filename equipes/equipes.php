@@ -1,5 +1,6 @@
 <?php
 require_once '../config.php';
+require_once '../ml_service.php';
 
 try {
     // Busca as equipes e o total de membros usando JOIN e GROUP BY

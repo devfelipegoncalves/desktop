@@ -1,5 +1,6 @@
 <?php
 require_once '../config.php';
+require_once '../ml_service.php';
 // Apenas Usuários Internos (Nível 5) podem concluir chamados.
 if ($_SERVER["REQUEST_METHOD"] == "GET" && isset($_GET['id'])) {
     

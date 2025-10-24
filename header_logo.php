@@ -1,7 +1,7 @@
 <?php
 // Certifica-se de que a conexão PDO está disponível
 if (!isset($pdo)) {
-    require_once 'config.php'; 
+    require_once './config.php'; 
 }
 
 $logo_html = '';

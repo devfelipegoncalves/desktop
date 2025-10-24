@@ -1,5 +1,6 @@
 <?php
 require_once '../config.php';
+require_once '../ml_service.php';
 
 $user_id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 

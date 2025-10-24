@@ -1,6 +1,7 @@
 <?php
 // Inclui o arquivo de conexão (que deve fornecer a variável $pdo)
 require_once '../config.php';
+require_once '../ml_service.php';
 
 $erro = '';
 

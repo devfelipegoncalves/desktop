@@ -1,5 +1,6 @@
 <?php
 require_once '../config.php';
+require_once '../ml_service.php';
 // Não checamos o acesso aqui, pois a página é usada tanto por Nível 1 quanto Nível 5.
 // A restrição é feita na lógica da consulta SQL abaixo.
 

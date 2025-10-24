@@ -1,7 +1,7 @@
 <?php
 // Certifique-se de que a variável $logo_html está disponível.
 // Se este arquivo for incluído em páginas de CRUD, ajuste o caminho
-require_once '../header_logo.php'; 
+require_once 'header_logo.php'; 
 ?>
 
 <aside class="sidebar" id="sidebar">
@@ -50,7 +50,7 @@ require_once '../header_logo.php';
             </a>
         </li>
         <li>
-            <a href="relatorios.php">
+            <a href="../relatorios/relatorios.php">
                 <i class="fa-solid fa-chart-line menu-icon"></i>
                 <span class="menu-text">Relatórios</span>
             </a>

@@ -1,6 +1,7 @@
 <?php
 // Ajuste o caminho conforme sua estrutura
 require_once '../config.php'; 
+require_once '../ml_service.php';
 
 $nivel_acesso = $_SESSION['nivel_acesso'] ?? 0;
 $cliente_id = $_SESSION['cliente_id'] ?? null;

@@ -1,5 +1,6 @@
 <?php
 require_once '../config.php';
+require_once '../ml_service.php';
 
 $erro = '';
 $equipes = [];
@@ -20,59 +21,48 @@ $prioridades = ['Baixa', 'Média', 'Alta', 'Urgente'];
 
 
 if ($_SERVER["REQUEST_METHOD"] == "POST" && empty($erro)) {
+    
+    // Coleta e Saneamento dos dados
+    $titulo = filter_input(INPUT_POST, 'titulo', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+    $descricao = filter_input(INPUT_POST, 'descricao', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+    $produto_id = filter_input(INPUT_POST, 'produto_id', FILTER_VALIDATE_INT);
+    
+    // [NOVA LÓGICA DE ML]
+    // 1. Obtém o cliente_id e verifica se é interno (Gestores podem preencher manualmente)
+    $cliente_id = $is_interno 
+                  ? filter_input(INPUT_POST, 'cliente_id', FILTER_VALIDATE_INT) 
+                  : ($_SESSION['cliente_id'] ?? null);
+    
+    // 2. Chama a função preditiva (você deve incluí-la no topo do arquivo se não estiver no config.php)
+    $previsoes = prever_ml($titulo, $descricao, $cliente_id, $produto_id);
+    
+    // 3. Define a prioridade e equipe com base na previsão (ou padrão)
+    $prioridade = $previsoes['prioridade']; 
+    $equipe_id = $previsoes['equipe_id'];
+    
+    // O status inicial é sempre 'aberto'
+    $status = 'aberto'; 
 
-    // 2. Coletar e Sanear os dados
-    $titulo             = filter_input(INPUT_POST, 'titulo', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-    $prioridade         = filter_input(INPUT_POST, 'prioridade', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-    $equipe_id          = filter_input(INPUT_POST, 'equipe_id', FILTER_VALIDATE_INT);
-    $cliente_id         = filter_input(INPUT_POST, 'cliente_id', FILTER_VALIDATE_INT);
-    $descricao          = filter_input(INPUT_POST, 'descricao', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-    $produtos_selecionados = $_POST['produtos_ids'] ?? [];
-    // Assumindo que o usuário logado que abre o chamado é o ID 1, ajuste conforme seu sistema de login.
-    $usuario_abertura_id = 1;
-
-    // 3. Validação
-    if ($titulo && $prioridade && $cliente_id && in_array($prioridade, $prioridades)) {
-
-        try {
-            // Início da transação para Chamado e Vínculos de Produto
-            $pdo->beginTransaction();
-
-            // A. Inserir o novo Chamado
-            $sql_chamado = "INSERT INTO chamados (titulo, prioridade, descricao, equipe_id, cliente_id, usuario_abertura_id) 
-                            VALUES (?, ?, ?, ?, ?, ?)";
-
-            $stmt_chamado = $pdo->prepare($sql_chamado);
-            $stmt_chamado->execute([
-                $titulo,
-                $prioridade,
-                $descricao,
-                $equipe_id,
-                $cliente_id,
-                $usuario_abertura_id
-            ]);
-
-            $novo_chamado_id = $pdo->lastInsertId();
-
-            // B. Vincular Produtos (se houver)
-            if (!empty($produtos_selecionados)) {
-                $sql_vinculo = "INSERT INTO chamados_produtos (chamado_id, produto_id) VALUES (?, ?)";
-                $stmt_vinculo = $pdo->prepare($sql_vinculo);
-
-                foreach ($produtos_selecionados as $produto_id) {
-                    $stmt_vinculo->execute([$novo_chamado_id, $produto_id]);
-                }
-            }
-
-            $pdo->commit(); // Confirma
-            header("Location: chamados.php?success=created");
-            exit();
-        } catch (PDOException $e) {
-            $pdo->rollBack();
-            $erro = "Erro ao abrir chamado e vincular produtos: " . $e->getMessage();
-        }
+    // Validação
+    if (empty($titulo) || empty($descricao) || !$cliente_id) {
+        $erro = "Todos os campos marcados com * são obrigatórios.";
     } else {
-        $erro = "Título, Prioridade e Cliente são campos obrigatórios.";
+        try {
+            // Inserção no Banco de Dados
+            $sql = "INSERT INTO chamados (cliente_id, produto_id, titulo, descricao, prioridade, status, equipe_id, data_abertura) 
+                    VALUES (?, ?, ?, ?, ?, ?, ?, NOW())";
+            $stmt = $pdo->prepare($sql);
+            
+            // Note que 'prioridade' e 'equipe_id' agora vêm do ML
+            $stmt->execute([$cliente_id, $produto_id, $titulo, $descricao, $prioridade, $status, $equipe_id]); 
+            
+            $novo_id = $pdo->lastInsertId();
+            $sucesso = "Chamado #{$novo_id} aberto com sucesso! Prioridade definida como **" . strtoupper($prioridade) . "** por IA.";
+            // ... redirecionar ou limpar POST ...
+            
+        } catch (PDOException $e) {
+            $erro = "Erro ao abrir chamado: " . $e->getMessage();
+        }
     }
 }
 ?>

@@ -1,6 +1,7 @@
 <?php
 // Certifique-se de que o caminho para o config.php está correto
 require_once '../config.php';
+require_once '../ml_service.php';
 
 $erro = '';
 

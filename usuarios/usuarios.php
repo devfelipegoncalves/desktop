@@ -1,6 +1,7 @@
 <?php
 // Inclui a conexão (ajuste o caminho se necessário)
 require_once '../config.php'; 
+require_once '../ml_service.php';
 
 try {
     // Busca todos os usuários, omitindo a senha

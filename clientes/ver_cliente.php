@@ -1,6 +1,7 @@
 <?php
 // Inclui a conexão com o banco de dados
 require_once '../config.php'; 
+require_once '../ml_service.php';
 
 $cliente_id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $cliente = null;
